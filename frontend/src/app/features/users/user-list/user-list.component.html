@@ -1,0 +1,53 @@
+<div class="page-header">
+  <h1>User Management</h1>
+  <div class="header-actions">
+    <button class="btn btn-secondary" (click)="showImport = true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      Import
+    </button>
+    <button class="btn btn-primary" (click)="onNew()">+ New User</button>
+  </div>
+</div>
+
+<div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+<app-user-search (searchChange)="onSearchChange($event)"></app-user-search>
+
+<div class="loading" *ngIf="loading">Loading users...</div>
+
+<ng-container *ngIf="!loading">
+  <div class="results-info" *ngIf="filteredUsers.length > 0">
+    {{ filteredUsers.length }} user{{ filteredUsers.length !== 1 ? 's' : '' }} found
+  </div>
+
+  <div class="tiles-grid" *ngIf="filteredUsers.length > 0">
+    <app-user-tile
+      *ngFor="let user of filteredUsers"
+      [user]="user"
+      (toggleStatus)="onToggleStatus($event)"
+      (deleteUser)="onDeleteClick($event)">
+    </app-user-tile>
+  </div>
+
+  <div class="empty-state" *ngIf="filteredUsers.length === 0">
+    <p>No users match your search.</p>
+  </div>
+</ng-container>
+
+<app-import-users
+  [visible]="showImport"
+  (closed)="showImport = false"
+  (imported)="onImportComplete()">
+</app-import-users>
+
+<app-confirm-dialog
+  [visible]="showConfirm"
+  title="Delete User"
+  [message]="'Are you sure you want to delete ' + userToDelete?.firstName + ' ' + userToDelete?.lastName + '?'"
+  (confirmed)="onConfirmDelete()"
+  (cancelled)="onCancelDelete()">
+</app-confirm-dialog>

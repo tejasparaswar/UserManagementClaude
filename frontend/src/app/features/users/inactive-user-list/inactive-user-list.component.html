@@ -1,0 +1,27 @@
+<div class="page-header">
+  <h1>Inactive Users</h1>
+  <span class="count-badge" *ngIf="!loading">{{ inactiveUsers.length }} inactive</span>
+</div>
+
+<div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+<div class="loading" *ngIf="loading">Loading users...</div>
+
+<ng-container *ngIf="!loading">
+  <p class="page-hint" *ngIf="inactiveUsers.length > 0">
+    Toggle the switch on any tile to reactivate a user.
+  </p>
+
+  <div class="tiles-grid" *ngIf="inactiveUsers.length > 0">
+    <app-user-tile
+      *ngFor="let user of inactiveUsers"
+      [user]="user"
+      [navigateOnClick]="false"
+      (toggleStatus)="onToggleStatus($event)">
+    </app-user-tile>
+  </div>
+
+  <div class="empty-state" *ngIf="inactiveUsers.length === 0">
+    <p>No inactive users.</p>
+  </div>
+</ng-container>

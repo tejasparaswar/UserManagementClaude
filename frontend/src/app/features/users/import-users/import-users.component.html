@@ -1,0 +1,162 @@
+<div class="overlay" *ngIf="visible" (click)="onClose()"></div>
+
+<div class="modal" *ngIf="visible">
+  <!-- Header -->
+  <div class="modal-header">
+    <h2>Import Users</h2>
+    <button class="close-btn" type="button" (click)="onClose()" title="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- ── IDLE: file picker ── -->
+  <ng-container *ngIf="state === 'idle'">
+    <div class="modal-body">
+      <div class="format-hint">
+        <p class="hint-title">Expected Excel columns <span class="hint-order">(in any order)</span></p>
+        <div class="column-chips">
+          <span class="chip required">First Name</span>
+          <span class="chip required">Last Name</span>
+          <span class="chip required">Email</span>
+          <span class="chip required">Role</span>
+          <span class="chip optional">Department</span>
+          <span class="chip optional">Active</span>
+        </div>
+        <ul class="hint-notes">
+          <li><strong>Role</strong> must be one of: <code>Admin</code>, <code>User</code>, <code>Viewer</code></li>
+          <li><strong>Department</strong> must match an existing department name exactly (optional)</li>
+          <li><strong>Active</strong> accepts <code>TRUE</code> / <code>FALSE</code> — defaults to <code>TRUE</code> if blank</li>
+        </ul>
+      </div>
+
+      <label class="file-drop" [class.loading]="loadingData">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="12" y1="18" x2="12" y2="12"/>
+          <polyline points="9 15 12 12 15 15"/>
+        </svg>
+        <span class="drop-title">{{ loadingData ? 'Loading reference data…' : 'Click to select an Excel file' }}</span>
+        <span class="drop-sub">.xlsx files only</span>
+        <input type="file" accept=".xlsx" (change)="onFileChange($event)" [disabled]="loadingData" />
+      </label>
+    </div>
+  </ng-container>
+
+  <!-- ── PARSED: preview & validate ── -->
+  <ng-container *ngIf="state === 'parsed'">
+    <div class="modal-body">
+      <div class="parse-summary">
+        <span class="file-name">{{ fileName }}</span>
+        <span class="summary-chip valid">{{ validRows.length }} valid</span>
+        <span class="summary-chip invalid" *ngIf="invalidRows.length">{{ invalidRows.length }} with errors</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Row</th>
+              <th>First Name</th>
+              <th>Last Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Active</th>
+              <th>Status / Errors</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of rows" [class.row-invalid]="row.status === 'invalid'" [class.row-valid]="row.status === 'valid'">
+              <td class="row-num">{{ row.rowNum }}</td>
+              <td>{{ row.firstName || '—' }}</td>
+              <td>{{ row.lastName || '—' }}</td>
+              <td class="cell-email">{{ row.email || '—' }}</td>
+              <td>{{ row.role || '—' }}</td>
+              <td>{{ row.departmentName || '—' }}</td>
+              <td>{{ row.isActive ? 'Yes' : 'No' }}</td>
+              <td class="cell-errors">
+                <span class="status-ok" *ngIf="row.status === 'valid'">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  Valid
+                </span>
+                <ul class="error-list" *ngIf="row.errors.length">
+                  <li *ngFor="let err of row.errors">{{ err }}</li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="no-valid-note" *ngIf="validRows.length === 0">
+        No valid rows to import. Fix the errors in your file and re-upload.
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <label class="btn btn-secondary" style="cursor:pointer">
+        Choose different file
+        <input type="file" accept=".xlsx" (change)="onFileChange($event)" style="display:none" />
+      </label>
+      <button class="btn btn-primary" [disabled]="validRows.length === 0" (click)="onImport()">
+        Import {{ validRows.length }} valid row{{ validRows.length !== 1 ? 's' : '' }}
+      </button>
+    </div>
+  </ng-container>
+
+  <!-- ── IMPORTING: progress ── -->
+  <ng-container *ngIf="state === 'importing'">
+    <div class="modal-body center">
+      <div class="progress-wrap">
+        <p class="progress-label">Importing users… {{ importProgress }}%</p>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="importProgress"></div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- ── DONE: results ── -->
+  <ng-container *ngIf="state === 'done'">
+    <div class="modal-body">
+      <div class="done-summary">
+        <div class="done-stat success">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>{{ successRows.length }} imported successfully</span>
+        </div>
+        <div class="done-stat failed" *ngIf="failedRows.length">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <span>{{ failedRows.length }} failed to upload</span>
+        </div>
+        <div class="done-stat skipped" *ngIf="invalidRows.length">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>{{ invalidRows.length }} skipped (validation errors)</span>
+        </div>
+      </div>
+
+      <div class="table-wrap" *ngIf="failedRows.length">
+        <p class="section-title">Upload failures</p>
+        <table>
+          <thead>
+            <tr><th>Row</th><th>Name</th><th>Email</th><th>Error</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of failedRows" class="row-invalid">
+              <td class="row-num">{{ row.rowNum }}</td>
+              <td>{{ row.firstName }} {{ row.lastName }}</td>
+              <td class="cell-email">{{ row.email }}</td>
+              <td class="cell-errors"><span class="api-error">{{ row.apiError }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-primary" (click)="onClose()">Done</button>
+    </div>
+  </ng-container>
+</div>

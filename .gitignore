@@ -1,0 +1,69 @@
+# ===========================
+# .NET / ASP.NET Core
+# ===========================
+bin/
+obj/
+*.user
+*.suo
+*.vs/
+.vs/
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]uild/
+[Ll]og/
+[Ll]ogs/
+*.FrameworkVersion
+*.GhostDoc.xml
+*.ncrunchproject
+*.ncrunchsolution
+*.ncrunch*
+*.[Pp]ublish.xml
+*.azurePubxml
+*.pubxml
+*.publishproj
+project.lock.json
+project.fragment.lock.json
+artifacts/
+*.nupkg
+*.snupkg
+# NuGet
+packages/
+*.nuget.props
+*.nuget.targets
+# Rider
+.idea/
+*.sln.iml
+# Secrets
+**/appsettings.Development.json
+**/appsettings.Local.json
+
+# ===========================
+# Angular / Node
+# ===========================
+node_modules/
+dist/
+.angular/
+*.js.map
+.env
+.env.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp
+.pnp.js
+coverage/
+.nyc_output/
+
+# ===========================
+# OS
+# ===========================
+.DS_Store
+Thumbs.db
+desktop.ini

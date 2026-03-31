@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/jparaste/source/user-management/frontend/**)",
+      "Bash(npm install:*)"
+    ]
+  }
+}

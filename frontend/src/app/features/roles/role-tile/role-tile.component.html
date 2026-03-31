@@ -1,0 +1,25 @@
+<div class="role-tile">
+  <div class="tile-header">
+    <div class="avatar">{{ initials }}</div>
+    <div class="role-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="tile-body">
+    <h3 class="role-name">{{ role.name }}</h3>
+    <p class="role-description" *ngIf="role.description">{{ role.description }}</p>
+    <p class="role-description no-desc" *ngIf="!role.description">No description provided.</p>
+    <div class="meta-item">
+      <span class="meta-label">Created</span>
+      <span class="meta-value">{{ role.createdAt | date:'mediumDate' }}</span>
+    </div>
+  </div>
+
+  <div class="tile-footer">
+    <button class="btn btn-sm btn-secondary" (click)="onEdit($event)">Edit</button>
+    <button class="btn btn-sm btn-danger" (click)="onDelete($event)">Delete</button>
+  </div>
+</div>

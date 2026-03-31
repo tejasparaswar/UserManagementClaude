@@ -1,0 +1,48 @@
+<div class="page-header">
+  <h1>Department Management</h1>
+  <button class="btn btn-primary" (click)="onNew()">+ New Department</button>
+</div>
+
+<div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+<div class="loading" *ngIf="loading">Loading departments...</div>
+
+<div class="table-wrapper" *ngIf="!loading">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Description</th>
+        <th>Created</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let dept of departments">
+        <td>
+          <div class="dept-name">
+            <span class="dept-icon">{{ dept.name.charAt(0).toUpperCase() }}</span>
+            {{ dept.name }}
+          </div>
+        </td>
+        <td class="description-cell">{{ dept.description || '—' }}</td>
+        <td>{{ dept.createdAt | date:'mediumDate' }}</td>
+        <td class="actions">
+          <button class="btn btn-sm btn-secondary" (click)="onEdit(dept)">Edit</button>
+          <button class="btn btn-sm btn-danger" (click)="onDeleteClick(dept)">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="departments.length === 0">
+        <td colspan="4" class="empty">No departments found. Create one to get started.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-confirm-dialog
+  [visible]="showConfirm"
+  title="Delete Department"
+  [message]="'Are you sure you want to delete the department &quot;' + departmentToDelete?.name + '&quot;? Users assigned to this department will be unlinked.'"
+  (confirmed)="onConfirmDelete()"
+  (cancelled)="onCancelDelete()">
+</app-confirm-dialog>

@@ -1,0 +1,125 @@
+// ─────────────────────────────────────────────
+// Default: Color theme (applied to bare body)
+// ─────────────────────────────────────────────
+body {
+  --bg-page:          #f4f6fb;
+  --bg-card:          #fff;
+  --bg-table-header:  #f8f9fa;
+
+  --text-primary:     #333;
+  --text-secondary:   #6c757d;
+  --text-heading:     #1a1a2e;
+  --text-empty:       #aaa;
+
+  --border-color:     #e9ecef;
+  --border-row:       #f0f0f0;
+
+  --color-primary:          #4a6cf7;
+  --color-primary-shadow:   rgba(74, 108, 247, 0.1);
+  --color-danger:           #e74c3c;
+  --color-secondary-bg:     #e9ecef;
+  --color-secondary-text:   #333;
+
+  --badge-active-bg:    #d4edda;
+  --badge-active-text:  #155724;
+  --badge-inactive-bg:  #f8d7da;
+  --badge-inactive-text:#721c24;
+  --badge-admin-bg:     #cce5ff;
+  --badge-admin-text:   #004085;
+  --badge-user-bg:      #e2e3e5;
+  --badge-user-text:    #383d41;
+  --badge-viewer-bg:    #fff3cd;
+  --badge-viewer-text:  #856404;
+
+  --header-bg:        linear-gradient(120deg, #0f0c29 0%, #302b63 45%, #1a1a4e 75%, #24243e 100%);
+  --logo-gradient:    linear-gradient(90deg, #8ec5fc 0%, #e0c3fc 100%);
+  --logo-name-color:  rgba(255, 255, 255, 0.88);
+  --logo-adti-glow:   drop-shadow(0 0 10px rgba(142, 197, 252, 0.5));
+
+  --row-hover-bg:     #fafbfc;
+
+  --alert-error-bg:     #fff0f0;
+  --alert-error-text:   #c0392b;
+  --alert-error-border: #f5c6cb;
+
+  --input-border:       #ddd;
+  --input-focus-border: #4a6cf7;
+  --input-focus-shadow: rgba(74, 108, 247, 0.1);
+
+  --btn-back-color:   #4a6cf7;
+  --form-label-color: #444;
+
+  --sidebar-bg:                #1e1b4b;
+  --sidebar-border:            rgba(255,255,255,0.07);
+  --sidebar-text:              rgba(255,255,255,0.62);
+  --sidebar-text-active:       #fff;
+  --sidebar-item-hover-bg:     rgba(255,255,255,0.08);
+  --sidebar-item-active-bg:    rgba(74,108,247,0.22);
+  --sidebar-item-active-border:#4a6cf7;
+  --sidebar-toggle-bg:         rgba(255,255,255,0.08);
+  --sidebar-toggle-hover:      rgba(255,255,255,0.16);
+  --sidebar-section-text:      rgba(255,255,255,0.35);
+}
+
+// ─────────────────────────────────────────────
+// Black & White theme override
+// ─────────────────────────────────────────────
+body[data-theme='bw'] {
+  --bg-page:          #f5f5f5;
+  --bg-card:          #fff;
+  --bg-table-header:  #efefef;
+
+  --text-primary:     #111;
+  --text-secondary:   #555;
+  --text-heading:     #000;
+  --text-empty:       #888;
+
+  --border-color:     #ccc;
+  --border-row:       #e0e0e0;
+
+  --color-primary:          #111;
+  --color-primary-shadow:   rgba(0, 0, 0, 0.08);
+  --color-danger:           #333;
+  --color-secondary-bg:     #ddd;
+  --color-secondary-text:   #111;
+
+  --badge-active-bg:    #d5d5d5;
+  --badge-active-text:  #111;
+  --badge-inactive-bg:  #bbb;
+  --badge-inactive-text:#222;
+  --badge-admin-bg:     #e0e0e0;
+  --badge-admin-text:   #000;
+  --badge-user-bg:      #ebebeb;
+  --badge-user-text:    #222;
+  --badge-viewer-bg:    #c8c8c8;
+  --badge-viewer-text:  #000;
+
+  --header-bg:        linear-gradient(120deg, #000 0%, #1a1a1a 45%, #111 75%, #222 100%);
+  --logo-gradient:    linear-gradient(90deg, #fff 0%, #ccc 100%);
+  --logo-name-color:  rgba(255, 255, 255, 0.75);
+  --logo-adti-glow:   drop-shadow(0 0 8px rgba(255, 255, 255, 0.2));
+
+  --row-hover-bg:     #f0f0f0;
+
+  --alert-error-bg:     #f0f0f0;
+  --alert-error-text:   #222;
+  --alert-error-border: #bbb;
+
+  --input-border:       #bbb;
+  --input-focus-border: #222;
+  --input-focus-shadow: rgba(0, 0, 0, 0.08);
+
+  --btn-back-color:   #222;
+  --form-label-color: #333;
+
+  --sidebar-bg:                #111;
+  --sidebar-border:            rgba(255,255,255,0.09);
+  --sidebar-text:              rgba(255,255,255,0.58);
+  --sidebar-text-active:       #fff;
+  --sidebar-item-hover-bg:     rgba(255,255,255,0.09);
+  --sidebar-item-active-bg:    rgba(255,255,255,0.16);
+  --sidebar-item-active-border:#fff;
+  --sidebar-toggle-bg:         rgba(255,255,255,0.09);
+  --sidebar-toggle-hover:      rgba(255,255,255,0.18);
+  --sidebar-section-text:      rgba(255,255,255,0.32);
+}
