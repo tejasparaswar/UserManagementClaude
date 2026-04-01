@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NgxExtendedPdfViewerModule, NgxExtendedPdfViewerService } from 'ngx-extended-pdf-viewer';
 import { UserService } from '../../../core/services/user.service';
 import { UserDocumentService } from '../../../core/services/user-document.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -11,7 +11,8 @@ import { UserDocument } from '../../../core/models/user-document.model';
 @Component({
   selector: 'app-user-docs',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NgxExtendedPdfViewerModule],
+  providers: [NgxExtendedPdfViewerService],
   templateUrl: './user-docs.component.html',
   styleUrls: ['./user-docs.component.scss']
 })
@@ -21,7 +22,7 @@ export class UserDocsComponent implements OnInit {
   private readonly userService = inject(UserService);
   readonly docService = inject(UserDocumentService);
   readonly auth = inject(AuthService);
-  private readonly sanitizer = inject(DomSanitizer);
+  private readonly pdfViewerService = inject(NgxExtendedPdfViewerService);
 
   user: User | null = null;
   documents: UserDocument[] = [];
@@ -30,9 +31,9 @@ export class UserDocsComponent implements OnInit {
   error = '';
   uploadError = '';
   successMsg = '';
+  savingAnnotations = false;
 
   viewerDoc: UserDocument | null = null;
-  viewerSafeUrl: SafeResourceUrl | null = null;
   viewerBlobUrl = '';
   viewerLoading = false;
   showViewer = false;
@@ -87,16 +88,13 @@ export class UserDocsComponent implements OnInit {
 
   openViewer(doc: UserDocument): void {
     this.viewerDoc = doc;
-    this.viewerSafeUrl = null;
     this.viewerBlobUrl = '';
     this.viewerLoading = true;
     this.showViewer = true;
 
     this.docService.getFileBlob(this.user!.id, doc.id).subscribe({
       next: (blob) => {
-        const objectUrl = URL.createObjectURL(blob);
-        this.viewerBlobUrl = objectUrl;
-        this.viewerSafeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(objectUrl);
+        this.viewerBlobUrl = URL.createObjectURL(blob);
         this.viewerLoading = false;
       },
       error: () => {
@@ -110,11 +108,63 @@ export class UserDocsComponent implements OnInit {
   closeViewer(): void {
     this.showViewer = false;
     this.viewerDoc = null;
-    this.viewerSafeUrl = null;
     if (this.viewerBlobUrl) {
       URL.revokeObjectURL(this.viewerBlobUrl);
       this.viewerBlobUrl = '';
     }
+  }
+
+  async saveAnnotatedPdf(): Promise<void> {
+    if (!this.viewerDoc || !this.user) return;
+    this.savingAnnotations = true;
+    this.successMsg = '';
+    this.uploadError = '';
+    try {
+      const blob = await this.pdfViewerService.getCurrentDocumentAsBlob();
+      if (!blob) { this.uploadError = 'Could not export annotated PDF.'; return; }
+      const baseName = this.getBaseFileName(this.viewerDoc.fileName);
+      const escaped = baseName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const existingVersions = this.documents.filter(d =>
+        new RegExp(`^${escaped}_v\\d+\\.pdf$`, 'i').test(d.fileName)
+      ).length;
+      const fileName = `${baseName}_v${existingVersions + 1}.pdf`;
+      const file = new File([blob], fileName, { type: 'application/pdf' });
+      this.docService.uploadDocument(this.user.id, file).subscribe({
+        next: (doc) => {
+          this.documents = [doc, ...this.documents];
+          this.successMsg = `Annotated PDF saved as "${doc.fileName}".`;
+          this.savingAnnotations = false;
+          this.closeViewer();
+        },
+        error: () => {
+          this.uploadError = 'Failed to save annotated PDF.';
+          this.savingAnnotations = false;
+        }
+      });
+    } catch {
+      this.uploadError = 'Failed to export annotated PDF.';
+      this.savingAnnotations = false;
+    }
+  }
+
+  getBaseFileName(fileName: string): string {
+    return fileName.replace(/(_v\d+)?\.pdf$/i, '');
+  }
+
+  getVersionNumber(fileName: string): number | null {
+    const match = fileName.match(/_v(\d+)\.pdf$/i);
+    return match ? parseInt(match[1], 10) : null;
+  }
+
+  isLatestVersion(doc: UserDocument): boolean {
+    const ver = this.getVersionNumber(doc.fileName);
+    if (ver === null) return false;
+    const base = this.getBaseFileName(doc.fileName);
+    const escaped = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return !this.documents.some(d => {
+      const dVer = this.getVersionNumber(d.fileName);
+      return dVer !== null && dVer > ver && new RegExp(`^${escaped}_v\\d+\\.pdf$`, 'i').test(d.fileName);
+    });
   }
 
   promptDelete(doc: UserDocument): void {

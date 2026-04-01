@@ -15,6 +15,7 @@
       </span>
       <span class="toggle-label">{{ user.isActive ? 'Active' : 'Inactive' }}</span>
     </button>
+    <a class="address-link" (click)="onAddressClick($event)">Address</a>
   </div>
 
   <div class="tile-header">
@@ -41,7 +42,6 @@
   <div class="tile-footer" *ngIf="navigateOnClick">
     <span class="badge badge-role" [ngClass]="roleBadgeClass">{{ user.role }}</span>
     <div class="tile-actions">
-      <button class="btn btn-sm btn-address" (click)="onAddressClick($event)">Address</button>
       <button class="btn btn-sm btn-docs" (click)="onDocsClick($event)">Docs</button>
       <button *ngIf="isAdmin" class="btn btn-sm btn-danger" (click)="onDeleteClick($event)">Delete</button>
     </div>

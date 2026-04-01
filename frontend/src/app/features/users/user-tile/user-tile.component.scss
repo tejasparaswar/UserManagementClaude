@@ -224,3 +224,15 @@
   gap: 6px;
   align-items: center;
 }
+
+.address-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary, #6366f1);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+
+  &:hover { opacity: 0.75; }
+}

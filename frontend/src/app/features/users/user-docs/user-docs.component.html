@@ -95,7 +95,11 @@
             </div>
 
             <div class="doc-info">
-              <span class="doc-name" [title]="doc.fileName">{{ doc.fileName }}</span>
+              <div class="doc-name-row">
+                <span class="doc-name" [title]="doc.fileName">{{ doc.fileName }}</span>
+                <span class="version-badge" *ngIf="getVersionNumber(doc.fileName) !== null">v{{ getVersionNumber(doc.fileName) }}</span>
+                <span class="badge-latest" *ngIf="isLatestVersion(doc)">Latest</span>
+              </div>
               <span class="doc-meta">{{ formatSize(doc.fileSize) }} · {{ doc.uploadedAt | date:'mediumDate' }}</span>
             </div>
 
@@ -129,8 +133,22 @@
     <div class="viewer-header">
       <span class="viewer-title" [title]="viewerDoc?.fileName">{{ viewerDoc?.fileName }}</span>
       <div class="viewer-header-actions">
-        <a class="btn btn-sm btn-address" *ngIf="viewerBlobUrl" [href]="viewerBlobUrl"
-           [download]="viewerDoc?.fileName" target="_blank">Download</a>
+        <button
+          *ngIf="isAdmin && viewerDoc && !isImage(viewerDoc) && !viewerLoading"
+          class="btn btn-sm btn-save-annotations"
+          [class.saving]="savingAnnotations"
+          (click)="saveAnnotatedPdf()"
+          [disabled]="savingAnnotations"
+          title="Save annotated PDF as a new document">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          {{ savingAnnotations ? 'Saving…' : 'Save Annotated' }}
+        </button>
+        <a class="btn btn-sm btn-address" *ngIf="viewerBlobUrl && viewerDoc && isImage(viewerDoc)"
+           [href]="viewerBlobUrl" [download]="viewerDoc.fileName" target="_blank">Download</a>
         <button class="viewer-close" (click)="closeViewer()" title="Close">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -145,15 +163,25 @@
         <p>Loading document...</p>
       </div>
 
-      <!-- PDF viewer — uses blob URL wrapped in SafeResourceUrl -->
-      <iframe
-        *ngIf="!viewerLoading && viewerSafeUrl && viewerDoc && !isImage(viewerDoc)"
-        [src]="viewerSafeUrl"
-        class="pdf-frame"
-        title="Document viewer">
-      </iframe>
+      <!-- PDF viewer with annotation tools (admin gets full toolbar) -->
+      <ngx-extended-pdf-viewer
+        *ngIf="!viewerLoading && viewerBlobUrl && viewerDoc && !isImage(viewerDoc)"
+        [src]="viewerBlobUrl"
+        [height]="'100%'"
+        [textLayer]="true"
+        [showTextEditor]="isAdmin"
+        [showDrawEditor]="isAdmin"
+        [showHighlightEditor]="isAdmin"
+        [showStampEditor]="isAdmin"
+        [showDownloadButton]="true"
+        [showPrintButton]="false"
+        [showOpenFileButton]="false"
+        [showSecondaryToolbarButton]="false"
+        [showPropertiesButton]="false"
+        [filenameForDownload]="viewerDoc.fileName">
+      </ngx-extended-pdf-viewer>
 
-      <!-- Image viewer — uses blob URL directly (images are safe) -->
+      <!-- Image viewer -->
       <img
         *ngIf="!viewerLoading && viewerBlobUrl && viewerDoc && isImage(viewerDoc)"
         [src]="viewerBlobUrl"
