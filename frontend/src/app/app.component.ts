@@ -1,40 +1,66 @@
 import { Component, inject } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { ThemeService } from './core/services/theme.service';
+import { AuthService } from './core/services/auth.service';
 import { SidenavComponent } from './shared/components/sidenav/sidenav.component';
+import { filter } from 'rxjs/operators';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SidenavComponent],
+  imports: [RouterOutlet, SidenavComponent, CommonModule],
   template: `
-    <header class="app-header">
-      <div class="header-shimmer"></div>
-      <div class="header-inner">
-        <span class="logo">
+    <ng-container *ngIf="isLoginPage(); else appLayout">
+      <router-outlet />
+    </ng-container>
 
-          <span class="logo-divider"></span>
-          <span class="logo-text">
-            <span class="logo-adti">ADTI</span>
-            <span class="logo-name">User Managment</span>
+    <ng-template #appLayout>
+      <header class="app-header">
+        <div class="header-shimmer"></div>
+        <div class="header-inner">
+          <span class="logo">
+            <span class="logo-divider"></span>
+            <span class="logo-text">
+              <span class="logo-adti">ADTI</span>
+              <span class="logo-name">User Management</span>
+            </span>
           </span>
-        </span>
 
-        <div class="theme-toggle" (click)="theme.toggle()" title="Toggle theme">
-          <span class="toggle-option" [class.active]="theme.current === 'color'">Color</span>
-          <span class="toggle-track">
-            <span class="toggle-thumb" [class.shifted]="theme.current === 'bw'"></span>
-          </span>
-          <span class="toggle-option" [class.active]="theme.current === 'bw'">B&amp;W</span>
+          <div class="header-right">
+            <div class="user-info" *ngIf="auth.user() as u">
+              <span class="user-badge" [class]="'role-' + u.role.toLowerCase()">{{ u.role }}</span>
+              <span class="user-name">{{ u.displayName }}</span>
+            </div>
+
+            <div class="theme-toggle" (click)="theme.toggle()" title="Toggle theme">
+              <span class="toggle-option" [class.active]="theme.current === 'color'">Color</span>
+              <span class="toggle-track">
+                <span class="toggle-thumb" [class.shifted]="theme.current === 'bw'"></span>
+              </span>
+              <span class="toggle-option" [class.active]="theme.current === 'bw'">B&amp;W</span>
+            </div>
+
+            <button class="btn-logout" (click)="auth.logout()" title="Sign out">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              Sign Out
+            </button>
+          </div>
         </div>
+      </header>
+      <div class="app-body">
+        <app-sidenav />
+        <main class="app-main">
+          <router-outlet />
+        </main>
       </div>
-    </header>
-    <div class="app-body">
-      <app-sidenav />
-      <main class="app-main">
-        <router-outlet />
-      </main>
-    </div>
+    </ng-template>
   `,
   styles: [`
     @keyframes shimmer {
@@ -82,14 +108,6 @@ import { SidenavComponent } from './shared/components/sidenav/sidenav.component'
       text-decoration: none;
     }
 
-    .logo-img {
-      height: 38px;
-      width: auto;
-      filter: brightness(0) invert(1) opacity(0.88)
-              drop-shadow(0 0 8px rgba(142,197,252,0.35));
-      mix-blend-mode: screen;
-    }
-
     .logo-divider {
       display: block;
       width: 1px;
@@ -121,7 +139,40 @@ import { SidenavComponent } from './shared/components/sidenav/sidenav.component'
       color: var(--logo-name-color);
     }
 
-    /* ── Theme toggle ── */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+
+      &.role-admin   { background: rgba(139,92,246,0.55); }
+      &.role-analyst { background: rgba(59,130,246,0.55); }
+      &.role-it      { background: rgba(16,185,129,0.55); }
+    }
+
+    .user-name {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.9);
+    }
+
     .theme-toggle {
       display: flex;
       align-items: center;
@@ -167,6 +218,25 @@ import { SidenavComponent } from './shared/components/sidenav/sidenav.component'
       &.shifted { transform: translateX(18px); }
     }
 
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 7px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s;
+
+      svg { width: 15px; height: 15px; }
+
+      &:hover { background: rgba(255,255,255,0.22); }
+    }
+
     .app-body {
       display: flex;
       flex: 1;
@@ -184,4 +254,18 @@ import { SidenavComponent } from './shared/components/sidenav/sidenav.component'
 })
 export class AppComponent {
   readonly theme = inject(ThemeService);
+  readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter(e => e instanceof NavigationEnd),
+      map(e => (e as NavigationEnd).urlAfterRedirects)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  isLoginPage(): boolean {
+    return this.currentUrl().startsWith('/login');
+  }
 }

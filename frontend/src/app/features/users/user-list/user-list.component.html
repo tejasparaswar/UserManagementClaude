@@ -1,15 +1,32 @@
 <div class="page-header">
   <h1>User Management</h1>
   <div class="header-actions">
-    <button class="btn btn-secondary" (click)="showImport = true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="17 8 12 3 7 8"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
-      Import
-    </button>
-    <button class="btn btn-primary" (click)="onNew()">+ New User</button>
+    <div class="view-toggle" role="group" aria-label="View mode" *ngIf="filteredUsers.length > 0 || viewMode !== 'tiles'">
+      <button class="view-btn" [class.active]="viewMode === 'tiles'" (click)="viewMode = 'tiles'" title="Tiles view" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+          <rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/>
+          <rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>
+        </svg>
+        Tiles
+      </button>
+      <button class="view-btn" [class.active]="viewMode === 'grid'" (click)="viewMode = 'grid'" title="Grid view" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        Grid
+      </button>
+    </div>
+    <ng-container *ngIf="isAdmin">
+      <button class="btn btn-secondary" (click)="showImport = true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Import
+      </button>
+      <button class="btn btn-primary" (click)="onNew()">+ New User</button>
+    </ng-container>
   </div>
 </div>
 
@@ -24,13 +41,61 @@
     {{ filteredUsers.length }} user{{ filteredUsers.length !== 1 ? 's' : '' }} found
   </div>
 
-  <div class="tiles-grid" *ngIf="filteredUsers.length > 0">
+  <!-- Tiles view -->
+  <div class="tiles-grid" *ngIf="filteredUsers.length > 0 && viewMode === 'tiles'">
     <app-user-tile
       *ngFor="let user of filteredUsers"
       [user]="user"
+      [isAdmin]="isAdmin"
       (toggleStatus)="onToggleStatus($event)"
       (deleteUser)="onDeleteClick($event)">
     </app-user-tile>
+  </div>
+
+  <!-- Grid view -->
+  <div class="table-wrapper" *ngIf="filteredUsers.length > 0 && viewMode === 'grid'">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Joined</th>
+          <th *ngIf="isAdmin">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of filteredUsers" [class.inactive-row]="!user.isActive">
+          <td class="name-cell">{{ user.firstName }} {{ user.lastName }}</td>
+          <td>{{ user.email }}</td>
+          <td><span class="badge badge-role" [ngClass]="'role-' + user.role.toLowerCase()">{{ user.role }}</span></td>
+          <td>{{ user.departmentName || '—' }}</td>
+          <td>
+            <ng-container *ngIf="isAdmin">
+              <button
+                class="toggle-btn"
+                [class.active]="user.isActive"
+                (click)="onToggleStatus(user)"
+                [title]="user.isActive ? 'Deactivate user' : 'Activate user'"
+                type="button">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span class="toggle-label">{{ user.isActive ? 'Active' : 'Inactive' }}</span>
+              </button>
+            </ng-container>
+            <span *ngIf="!isAdmin" class="status-text" [class.active]="user.isActive">
+              {{ user.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+          <td>{{ user.createdAt | date:'mediumDate' }}</td>
+          <td class="actions-cell" *ngIf="isAdmin">
+            <button class="btn btn-sm btn-secondary" (click)="router.navigate(['/users', user.id, 'edit'])">Edit</button>
+            <button class="btn btn-sm btn-danger" (click)="onDeleteClick(user)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
   <div class="empty-state" *ngIf="filteredUsers.length === 0">

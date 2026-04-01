@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { UserService } from '../../../core/services/user.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { User } from '../../../core/models/user.model';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { UserTileComponent } from '../user-tile/user-tile.component';
@@ -17,7 +18,10 @@ import { ImportUsersComponent } from '../import-users/import-users.component';
 })
 export class UserListComponent implements OnInit {
   private readonly userService = inject(UserService);
-  private readonly router = inject(Router);
+  readonly auth = inject(AuthService);
+  readonly router = inject(Router);
+
+  get isAdmin(): boolean { return this.auth.isAdmin; }
 
   users: User[] = [];
   loading = false;
@@ -26,6 +30,7 @@ export class UserListComponent implements OnInit {
   userToDelete: User | null = null;
   criteria: UserSearchCriteria = { query: '', activeOnly: true };
   showImport = false;
+  viewMode: 'tiles' | 'grid' = 'tiles';
 
   get filteredUsers(): User[] {
     const { query, activeOnly } = this.criteria;

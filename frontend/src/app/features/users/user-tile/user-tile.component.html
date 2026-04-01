@@ -1,6 +1,10 @@
 <div class="user-tile" (click)="onTileClick()" [class.clickable]="navigateOnClick" [class.admin]="user.role === 'Admin'" role="button" [attr.tabindex]="navigateOnClick ? 0 : null" (keydown.enter)="onTileClick()">
   <div class="top-right">
+    <span class="status-badge" *ngIf="!isAdmin" [class.active]="user.isActive">
+      {{ user.isActive ? 'Active' : 'Inactive' }}
+    </span>
     <button
+      *ngIf="isAdmin"
       class="toggle-btn"
       [class.active]="user.isActive"
       (click)="onToggleClick($event)"
@@ -36,6 +40,6 @@
 
   <div class="tile-footer" *ngIf="navigateOnClick">
     <span class="badge badge-role" [ngClass]="roleBadgeClass">{{ user.role }}</span>
-    <button class="btn btn-sm btn-danger" (click)="onDeleteClick($event)">Delete</button>
+    <button *ngIf="isAdmin" class="btn btn-sm btn-danger" (click)="onDeleteClick($event)">Delete</button>
   </div>
 </div>

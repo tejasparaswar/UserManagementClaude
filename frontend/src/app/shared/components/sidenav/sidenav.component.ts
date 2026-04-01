@@ -1,12 +1,39 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../../../core/services/auth.service';
 
 interface NavItem {
   label: string;
   route: string;
   icon: string;
+  adminOnly?: boolean;
 }
+
+const ALL_NAV_ITEMS: NavItem[] = [
+  {
+    label: 'Users',
+    route: '/users',
+    icon: `<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
+  },
+  {
+    label: 'Inactive Users',
+    route: '/users/inactive',
+    icon: `<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>`
+  },
+  {
+    label: 'Roles',
+    route: '/roles',
+    adminOnly: true,
+    icon: `<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
+  },
+  {
+    label: 'Departments',
+    route: '/departments',
+    adminOnly: true,
+    icon: `<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>`
+  }
+];
 
 @Component({
   selector: 'app-sidenav',
@@ -26,7 +53,7 @@ interface NavItem {
       <div class="nav-section">
         <span class="section-label" *ngIf="!collapsed()">MENU</span>
         <ul class="nav-list">
-          <li *ngFor="let item of navItems">
+          <li *ngFor="let item of navItems()">
             <a
               class="nav-item"
               [routerLink]="item.route"
@@ -214,32 +241,14 @@ interface NavItem {
   `]
 })
 export class SidenavComponent {
+  private readonly auth = inject(AuthService);
   collapsed = signal(false);
 
   toggle() {
     this.collapsed.update(v => !v);
   }
 
-  navItems: NavItem[] = [
-    {
-      label: 'Users',
-      route: '/users',
-      icon: `<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`
-    },
-    {
-      label: 'Inactive Users',
-      route: '/users/inactive',
-      icon: `<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg>`
-    },
-    {
-      label: 'Roles',
-      route: '/roles',
-      icon: `<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`
-    },
-    {
-      label: 'Departments',
-      route: '/departments',
-      icon: `<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>`
-    }
-  ];
+  navItems = computed(() =>
+    ALL_NAV_ITEMS.filter(item => !item.adminOnly || this.auth.isAdmin)
+  );
 }

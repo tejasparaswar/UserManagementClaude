@@ -68,6 +68,21 @@
   gap: 8px;
 }
 
+/* ── Read-only status badge (non-admin) ── */
+.status-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--badge-inactive-bg, #e5e7eb);
+  color: var(--text-secondary);
+
+  &.active {
+    background: #dcfce7;
+    color: #16a34a;
+  }
+}
+
 /* ── Toggle switch ── */
 .toggle-btn {
   display: flex;

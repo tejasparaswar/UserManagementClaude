@@ -15,6 +15,7 @@ export class UserTileComponent {
 
   @Input() user!: User;
   @Input() navigateOnClick = true;
+  @Input() isAdmin = true;
   @Output() deleteUser = new EventEmitter<User>();
   @Output() toggleStatus = new EventEmitter<User>();
 
@@ -30,7 +31,7 @@ export class UserTileComponent {
   }
 
   onTileClick(): void {
-    if (this.navigateOnClick) {
+    if (this.navigateOnClick && this.isAdmin) {
       this.router.navigate(['/users', this.user.id, 'edit']);
     }
   }
