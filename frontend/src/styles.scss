@@ -31,6 +31,8 @@ body {
 .btn-primary   { background: var(--color-primary); color: #fff; }
 .btn-secondary { background: var(--color-secondary-bg); color: var(--color-secondary-text); }
 .btn-danger    { background: var(--color-danger); color: #fff; }
+.btn-address   { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+.btn-docs      { background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; }
 .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
 
 /* Badges */

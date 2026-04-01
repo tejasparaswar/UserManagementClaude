@@ -63,7 +63,7 @@
           <th>Department</th>
           <th>Status</th>
           <th>Joined</th>
-          <th *ngIf="isAdmin">Actions</th>
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -89,9 +89,13 @@
             </span>
           </td>
           <td>{{ user.createdAt | date:'mediumDate' }}</td>
-          <td class="actions-cell" *ngIf="isAdmin">
-            <button class="btn btn-sm btn-secondary" (click)="router.navigate(['/users', user.id, 'edit'])">Edit</button>
-            <button class="btn btn-sm btn-danger" (click)="onDeleteClick(user)">Delete</button>
+          <td class="actions-cell">
+            <button class="btn btn-sm btn-address" (click)="router.navigate(['/users', user.id, 'address'])">Address</button>
+            <button class="btn btn-sm btn-docs" (click)="router.navigate(['/users', user.id, 'docs'])">Docs</button>
+            <ng-container *ngIf="isAdmin">
+              <button class="btn btn-sm btn-secondary" (click)="router.navigate(['/users', user.id, 'edit'])">Edit</button>
+              <button class="btn btn-sm btn-danger" (click)="onDeleteClick(user)">Delete</button>
+            </ng-container>
           </td>
         </tr>
       </tbody>

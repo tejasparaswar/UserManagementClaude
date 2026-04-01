@@ -10,6 +10,8 @@ public class UserDbContext : DbContext
     public DbSet<User> Users => Set<User>();
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<Role> Roles => Set<Role>();
+    public DbSet<UserAddress> UserAddresses => Set<UserAddress>();
+    public DbSet<UserDocument> UserDocuments => Set<UserDocument>();
     public DbSet<AppLogEntry> AppLogs => Set<AppLogEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -43,6 +45,31 @@ public class UserDbContext : DbContext
             entity.Property(r => r.Name).IsRequired().HasMaxLength(50);
             entity.HasIndex(r => r.Name).IsUnique();
             entity.Property(r => r.Description).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<UserAddress>(entity =>
+        {
+            entity.HasKey(a => a.Id);
+            entity.Property(a => a.FullAddress).IsRequired().HasMaxLength(500);
+            entity.Property(a => a.City).IsRequired().HasMaxLength(100);
+            entity.Property(a => a.Country).IsRequired().HasMaxLength(100);
+            entity.HasOne(a => a.User)
+                  .WithMany()
+                  .HasForeignKey(a => a.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasIndex(a => a.UserId).IsUnique();
+        });
+
+        modelBuilder.Entity<UserDocument>(entity =>
+        {
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.FileName).IsRequired().HasMaxLength(260);
+            entity.Property(d => d.ContentType).IsRequired().HasMaxLength(100);
+            entity.Property(d => d.FileData).IsRequired();
+            entity.HasOne(d => d.User)
+                  .WithMany()
+                  .HasForeignKey(d => d.UserId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<AppLogEntry>(entity =>

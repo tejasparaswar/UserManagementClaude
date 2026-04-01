@@ -1,0 +1,42 @@
+<div class="page-header">
+  <div>
+    <h1>User Documents</h1>
+    <p class="page-subtitle">Select a user to view or manage their documents.</p>
+  </div>
+</div>
+
+<div class="search-bar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </svg>
+  <input type="text" [(ngModel)]="searchQuery" placeholder="Search users..." class="search-input" />
+</div>
+
+<div class="alert alert-error" *ngIf="error">{{ error }}</div>
+<div class="loading-state" *ngIf="loading">Loading users...</div>
+
+<ng-container *ngIf="!loading && !error">
+  <div class="results-info" *ngIf="filteredUsers.length > 0">
+    {{ filteredUsers.length }} user{{ filteredUsers.length !== 1 ? 's' : '' }}
+  </div>
+
+  <div class="user-grid" *ngIf="filteredUsers.length > 0">
+    <div class="user-doc-card" *ngFor="let user of filteredUsers" (click)="openDocs(user)">
+      <div class="card-avatar">{{ initials(user) }}</div>
+      <div class="card-info">
+        <span class="card-name">{{ user.firstName }} {{ user.lastName }}</span>
+        <span class="card-email">{{ user.email }}</span>
+        <span class="card-dept" *ngIf="user.departmentName">{{ user.departmentName }}</span>
+      </div>
+      <div class="card-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="empty-state" *ngIf="filteredUsers.length === 0">
+    <p>No users found.</p>
+  </div>
+</ng-container>

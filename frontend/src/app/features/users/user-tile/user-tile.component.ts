@@ -41,6 +41,16 @@ export class UserTileComponent {
     this.toggleStatus.emit(this.user);
   }
 
+  onAddressClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.router.navigate(['/users', this.user.id, 'address']);
+  }
+
+  onDocsClick(event: MouseEvent): void {
+    event.stopPropagation();
+    this.router.navigate(['/users', this.user.id, 'docs']);
+  }
+
   onDeleteClick(event: MouseEvent): void {
     event.stopPropagation();
     this.deleteUser.emit(this.user);

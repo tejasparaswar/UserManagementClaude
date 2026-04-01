@@ -7,6 +7,9 @@ import { DepartmentFormComponent } from './features/departments/department-form/
 import { RoleListComponent } from './features/roles/role-list/role-list.component';
 import { RoleFormComponent } from './features/roles/role-form/role-form.component';
 import { LoginComponent } from './features/login/login.component';
+import { UserAddressComponent } from './features/users/user-address/user-address.component';
+import { UserDocsComponent } from './features/users/user-docs/user-docs.component';
+import { UserDocsListComponent } from './features/user-docs-list/user-docs-list.component';
 import { authGuard } from './core/guards/auth.guard';
 import { adminGuard } from './core/guards/admin.guard';
 
@@ -15,10 +18,13 @@ export const routes: Routes = [
   { path: '', redirectTo: 'users', pathMatch: 'full' },
 
   // All authenticated users
-  { path: 'users',          component: UserListComponent,     canActivate: [authGuard] },
-  { path: 'users/inactive', component: InactiveUserListComponent, canActivate: [authGuard] },
+  { path: 'users',              component: UserListComponent,        canActivate: [authGuard] },
+  { path: 'users/inactive',     component: InactiveUserListComponent, canActivate: [authGuard] },
+  { path: 'users/:id/address',  component: UserAddressComponent,     canActivate: [authGuard] },
+  { path: 'users/:id/docs',     component: UserDocsComponent,        canActivate: [authGuard] },
 
   // Admin only
+  { path: 'user-docs',         component: UserDocsListComponent, canActivate: [authGuard, adminGuard] },
   { path: 'users/new',         component: UserFormComponent,    canActivate: [authGuard, adminGuard] },
   { path: 'users/:id/edit',    component: UserFormComponent,    canActivate: [authGuard, adminGuard] },
   { path: 'departments',       component: DepartmentListComponent, canActivate: [authGuard, adminGuard] },
